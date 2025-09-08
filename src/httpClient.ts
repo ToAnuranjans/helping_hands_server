@@ -14,7 +14,7 @@ export enum HttpMethod {
     GET = 'GET',
     POST = 'POST',
     PUT = 'PUT',
-    DELETE = 'DELETE'
+    DELETE = 'DELETE',
 }
 
 /**
@@ -30,7 +30,7 @@ export class HttpError extends Error {
     constructor(
         public readonly statusCode: number,
         public readonly message: string,
-        public readonly response?: ErrorResponse
+        public readonly response?: ErrorResponse,
     ) {
         super(message);
         this.name = 'HttpError';
@@ -57,7 +57,7 @@ export class HttpError extends Error {
             statusCode: this.statusCode,
             message: this.message,
             response: this.response,
-            stack: this.stack
+            stack: this.stack,
         };
     }
 }
@@ -82,7 +82,7 @@ export class HttpClient {
         url: string,
         method: HttpMethod,
         data?: D,
-        options: RequestOptions = {}
+        options: RequestOptions = {},
     ): Promise<T> {
         const retryCount = options.retryCount ?? this.DEFAULT_RETRY_COUNT;
         const retryDelay = options.retryDelay ?? this.DEFAULT_RETRY_DELAY;
@@ -98,14 +98,13 @@ export class HttpClient {
                     timeout: options.timeout ?? this.DEFAULT_TIMEOUT,
                     headers: {
                         'Content-Type': 'application/json',
-                        ...options.headers
+                        ...options.headers,
                     },
-                    ...options
+                    ...options,
                 };
 
                 const response: AxiosResponse<T> = await axios(config);
                 return response.data;
-
             } catch (error: unknown) {
                 lastError = this.handleError(error as Error | ApiError);
 
@@ -144,6 +143,6 @@ export class HttpClient {
      * Helper method to create a delay
      */
     private static delay(ms: number): Promise<void> {
-        return new Promise(resolve => setTimeout(resolve, ms));
+        return new Promise((resolve) => setTimeout(resolve, ms));
     }
 }

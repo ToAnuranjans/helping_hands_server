@@ -1,63 +1,64 @@
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { z } from "zod";
-import { WeatherService } from "./services/weatherService";
-import { AppConstant } from "./appConstant";
-import { AlertsResponse, ForecastPeriod, ForecastResponse, PointsResponse } from "./models/weather";
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { z } from 'zod';
+import { WeatherService } from './services/weatherService';
+import { AppConstant } from './appConstant';
+import { AlertsResponse, ForecastPeriod, ForecastResponse, PointsResponse } from './models/weather';
 
 export async function mcpRegistration(server: McpServer) {
     const weatherService = new WeatherService();
 
-    server.tool('get_alerts', 'Get weather alerts for a state', {
-        state: z.string().length(2).describe('Two-letter state code (e.g. CA, NY)'),
-    }, async ({ state }) => {
-        const stateCode = state.toUpperCase();
-        const alertsUrl = `${AppConstant.NWS_API_BASE}/alerts/active?state=${stateCode}`
-        const alertsData = await weatherService.makeNWSRequest<AlertsResponse>(alertsUrl);
-        if (!alertsData) {
+    server.tool(
+        'get_alerts',
+        'Get weather alerts for a state',
+        {
+            state: z.string().length(2).describe('Two-letter state code (e.g. CA, NY)'),
+        },
+        async ({ state }) => {
+            const stateCode = state.toUpperCase();
+            const alertsUrl = `${AppConstant.NWS_API_BASE}/alerts/active?state=${stateCode}`;
+            const alertsData = await weatherService.makeNWSRequest<AlertsResponse>(alertsUrl);
+            if (!alertsData) {
+                return {
+                    content: [
+                        {
+                            type: 'text',
+                            text: 'Failed to retrieve alerts data',
+                        },
+                    ],
+                };
+            }
+            const features = alertsData.features;
+            if (features.length === 0) {
+                return {
+                    content: [
+                        {
+                            type: 'text',
+                            text: `No active alerts for ${stateCode}`,
+                        },
+                    ],
+                };
+            }
+
+            const formattedAlerts = features.map(weatherService.formatAlert);
+
+            const alertsText = `Active alerts for ${stateCode}:\n\n${formattedAlerts.join('\n')}`;
             return {
                 content: [
                     {
                         type: 'text',
-                        text: 'Failed to retrieve alerts data'
-                    }
-                ]
+                        text: alertsText,
+                    },
+                ],
             };
-        }
-        const features = alertsData.features;
-        if (features.length === 0) {
-            return {
-                content: [
-                    {
-                        type: 'text',
-                        text: `No active alerts for ${stateCode}`
-                    }
-                ]
-            };
-        }
-
-        const formattedAlerts = features.map(weatherService.formatAlert);
-
-        const alertsText = `Active alerts for ${stateCode}:\n\n${formattedAlerts.join('\n')}`;
-        return {
-            content: [
-                {
-                    type: 'text',
-                    text: alertsText
-                }
-            ]
-        };
-    });
+        },
+    );
 
     server.tool(
-        "get_forecast",
-        "Get weather forecast for a location",
+        'get_forecast',
+        'Get weather forecast for a location',
         {
-            latitude: z.number().min(-90).max(90).describe("Latitude of the location"),
-            longitude: z
-                .number()
-                .min(-180)
-                .max(180)
-                .describe("Longitude of the location"),
+            latitude: z.number().min(-90).max(90).describe('Latitude of the location'),
+            longitude: z.number().min(-180).max(180).describe('Longitude of the location'),
         },
         async ({ latitude, longitude }) => {
             // Get grid point data
@@ -68,7 +69,7 @@ export async function mcpRegistration(server: McpServer) {
                 return {
                     content: [
                         {
-                            type: "text",
+                            type: 'text',
                             text: `Failed to retrieve grid point data for coordinates: ${latitude}, ${longitude}. This location may not be supported by the NWS API (only US locations are supported).`,
                         },
                     ],
@@ -80,8 +81,8 @@ export async function mcpRegistration(server: McpServer) {
                 return {
                     content: [
                         {
-                            type: "text",
-                            text: "Failed to get forecast URL from grid point data",
+                            type: 'text',
+                            text: 'Failed to get forecast URL from grid point data',
                         },
                     ],
                 };
@@ -93,8 +94,8 @@ export async function mcpRegistration(server: McpServer) {
                 return {
                     content: [
                         {
-                            type: "text",
-                            text: "Failed to retrieve forecast data",
+                            type: 'text',
+                            text: 'Failed to retrieve forecast data',
                         },
                     ],
                 };
@@ -105,8 +106,8 @@ export async function mcpRegistration(server: McpServer) {
                 return {
                     content: [
                         {
-                            type: "text",
-                            text: "No forecast periods available",
+                            type: 'text',
+                            text: 'No forecast periods available',
                         },
                     ],
                 };
@@ -115,20 +116,20 @@ export async function mcpRegistration(server: McpServer) {
             // Format forecast periods
             const formattedForecast = periods.map((period: ForecastPeriod) =>
                 [
-                    `${period.name || "Unknown"}:`,
-                    `Temperature: ${period.temperature || "Unknown"}°${period.temperatureUnit || "F"}`,
-                    `Wind: ${period.windSpeed || "Unknown"} ${period.windDirection || ""}`,
-                    `${period.shortForecast || "No forecast available"}`,
-                    "---",
-                ].join("\n"),
+                    `${period.name || 'Unknown'}:`,
+                    `Temperature: ${period.temperature || 'Unknown'}°${period.temperatureUnit || 'F'}`,
+                    `Wind: ${period.windSpeed || 'Unknown'} ${period.windDirection || ''}`,
+                    `${period.shortForecast || 'No forecast available'}`,
+                    '---',
+                ].join('\n'),
             );
 
-            const forecastText = `Forecast for ${latitude}, ${longitude}:\n\n${formattedForecast.join("\n")}`;
+            const forecastText = `Forecast for ${latitude}, ${longitude}:\n\n${formattedForecast.join('\n')}`;
 
             return {
                 content: [
                     {
-                        type: "text",
+                        type: 'text',
                         text: forecastText,
                     },
                 ],
