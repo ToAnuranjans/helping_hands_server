@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { WeatherService } from "./services/weatherService";
 import { AppConstant } from "./appConstant";
+import { AlertsResponse, ForecastPeriod, ForecastResponse, PointsResponse } from "./models/weather";
 
 export async function mcpRegistration(server: McpServer) {
     const weatherService = new WeatherService();

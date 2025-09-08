@@ -1,5 +1,6 @@
 import { AppConstant } from "../appConstant";
 import { HttpClient, HttpMethod } from "../httpClient";
+import { AlertFeature } from "../models/weather";
 
 export class WeatherService {
 
@@ -13,8 +14,8 @@ export class WeatherService {
             Accept: "application/geo+json",
         };
         try {
-            const response = await HttpClient.sendAsync<T>(url, HttpMethod.GET, null, { headers });
-            return response;
+            const response = await HttpClient.sendAsync(url, HttpMethod.GET, null, { headers });
+            return response as T;
         } catch (error) {
             console.error("Error making NWS request:", error);
             return null;
