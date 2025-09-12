@@ -24,7 +24,7 @@ A backend system for helping hands application built with Node.js, Express, and 
 
     ```bash
     git clone [repository-url]
-    cd helping_hands_server
+    cd hotel
     ```
 
 2. Install dependencies:
